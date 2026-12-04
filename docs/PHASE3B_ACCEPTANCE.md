@@ -1,5 +1,23 @@
 # Phase 3B acceptance ledger
 
+## Dependency compatibility follow-up — 2026-12-04
+
+The seven source-geometry failures below are resolved by importing Font from
+`pypdf.generic._font`, retaining the existing encoded-glyph and missing-metrics
+checks. Font metrics were moved, not removed. Direct pins now select pypdf
+6.21.4, FastAPI 0.165.1 and OpenTelemetry API 1.45.1, plus the other tested
+runtime/test versions. The OpenTelemetry pin avoids the keyword-only logger
+signature in 1.46.0 that is incompatible with FastAPI 0.165.1's positional call.
+
+`requirements-tested.txt` constrains the full resolved dependency set. A new
+Python 3.12.16 Linux environment installed with those constraints, passed
+`pip check`, and passed all 641 tests in 30.706 seconds with no skips or temporary
+import redirection. All 15 source-geometry tests pass. Binary-only dependency
+downloads also resolve for Windows amd64 CPython 3.12; that is a packaging
+availability check, not execution on Windows. See `DEPENDENCIES.md` and the
+current section of `TABLE_SCROLL_TEST_RESULTS.md`. Browser/mobile/zoom,
+human VoiceOver and production WordPress acceptance remain pending.
+
 ## Unreleased horizontal table scrolling — 2026-12-04
 
 Task scope: preserve table content and semantics while confining horizontal
@@ -24,8 +42,8 @@ unchanged native Gutenberg/WXR output. JavaScript syntax and `git diff --check`
 pass. The full suite ran 641 tests: 634 passed, three failures and four errors.
 The unchanged baseline ran 635 tests with the same seven source-geometry
 failures/errors, using FastAPI 0.115.12, HTTPX 0.28.1 and pypdf 6.21.4. The
-source geometry implementation depends on a private pypdf API unavailable in
-that version. Latest resolved FastAPI 0.165.1 additionally failed with an
+source geometry implementation uses a private pypdf Font import whose old
+module path is absent in that version. Latest resolved FastAPI 0.165.1 additionally failed with an
 OpenTelemetry logger API mismatch; verification used FastAPI 0.115.12. No
 dependency constraints were changed by this table task.
 

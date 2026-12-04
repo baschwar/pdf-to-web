@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Reproducible Python installation and source geometry repair
+
+- Import pypdf's Font class from its current internal location so source text
+  outlines, recovered title positions and CID widths work with pypdf 6.21.4.
+- Pin direct Python dependencies, including FastAPI 0.165.1 and compatible
+  OpenTelemetry API 1.45.1. Add resolved dependency constraints and installation
+  instructions so fresh setups avoid the logger signature mismatch.
+- Fresh constrained Python 3.12 installation passes all 641 tests and pip check.
+  Windows amd64 Python 3.12 dependency wheels resolve; actual Windows runtime
+  acceptance remains pending. No schema, review or publishing changes.
+
 ## Unreleased — Accessible horizontal table scrolling
 
 - Keep wide tables inside a horizontal scroll area in Structure, document and

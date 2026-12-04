@@ -29,10 +29,10 @@ def _point(matrix, x, y):
 def _font_text_width(font, text):
     """Use the PDF's encoded glyph widths; Unicode code points are not CIDs."""
     try:
-        # pypdf's own font reader handles CID widths and standard font metrics.
-        # If this optional geometry API is unavailable, omit the outline rather
-        # than guessing a location. Text extraction itself remains available.
-        from pypdf._font import Font
+        # The supported pypdf version keeps its internal font reader here.
+        # CID widths and standard metrics must use the same encoded glyphs as
+        # extraction. If metrics are unavailable, retain the conservative fallback.
+        from pypdf.generic._font import Font
 
         parsed = Font.from_font_resource(font)
         if not parsed.interpretable or str(font.get('/Encoding', '')).endswith('-V'):

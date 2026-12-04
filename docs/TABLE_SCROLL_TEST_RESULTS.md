@@ -1,5 +1,33 @@
 # Table scrolling and development checkpoint tests
 
+## Current verification after dependency repairs — December 4, 2026
+
+This section supersedes the earlier failure counts below. The earlier results
+are retained as the baseline and diagnostic history.
+
+- Updated the pypdf Font import to `pypdf.generic._font`; the metrics feature
+  remains available. No import redirection or monkey patch is used by the app.
+- Pinned direct dependencies and added `requirements-tested.txt` for resolved
+  dependencies. See `DEPENDENCIES.md` for versions and setup commands.
+- Created a new Linux Python 3.12.16 environment and installed the editable app
+  and test extra using the constraints file. `pip check` passed.
+- All 641 tests passed in 30.706 seconds, with no failures, errors or skips.
+  All 15 source-geometry tests, the six table tests, and the existing FastAPI
+  request/workflow tests pass with FastAPI 0.165.1, OpenTelemetry API 1.45.1,
+  pypdf 6.21.4, Starlette 1.10.0 and HTTPX 0.28.1.
+- Windows amd64 CPython 3.12 binary-only dependency downloads resolved,
+  including Pydantic Core and Colorama. Actual Windows execution is unverified.
+- Repeated actual Java extraction, normalization and Poppler rendering in the
+  constrained environment, then added a synthetic table with row/column headers
+  and a spanning cell. Export validation returned PASS with no errors for
+  semantic HTML, generic/WSUWP Gutenberg, WXR and both WordPress preview
+  conversions, including cross-format semantic equivalence.
+
+The browser/mobile/zoom, screen-reader and production WordPress checks listed
+below remain pending. The user's running Mac application and data are untouched.
+
+## Earlier table implementation and baseline verification
+
 Date: December 4, 2026. Source baseline: PR #1, `43b9aae`.
 Tested table implementation: local `92aa239`, published as `249c586`.
 Those commits have identical source trees. PR #2 targets PR #1's branch.
@@ -55,8 +83,9 @@ correctness. No real project was approved by these fixture helpers.
 ## Existing dependency problems
 
 1. The source geometry code imports a private pypdf Font API and calls
-   `get_text_width`. pypdf 6.21.4, allowed by the current dependency range, does
-   not provide that API. The same seven tests fail on the unchanged baseline.
+   `get_text_width`. Its old module path is absent in pypdf 6.21.4, while the
+   implementation is available at `pypdf.generic._font`. The same seven tests
+   fail on the unchanged baseline; the current verification above resolves them.
    The remaining failures concern source text bounding boxes, recovered title
    positioning and CID font widths. Dependency/API compatibility should be
    addressed before claiming that a clean Windows installation is validated.

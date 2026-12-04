@@ -86,8 +86,8 @@ macOS or Linux:
 cd pdf-to-web
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -e '.[test]'
-npm install
+python -m pip install -c requirements-tested.txt -e '.[test]'
+npm ci --ignore-scripts
 pdf-to-web doctor
 ```
 
@@ -97,10 +97,17 @@ Windows PowerShell:
 cd pdf-to-web
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
-python -m pip install -e ".[test]"
-npm install
+python -m pip install -c requirements-tested.txt -e ".[test]"
+npm ci --ignore-scripts
 pdf-to-web doctor
 ```
+
+Use Python 3.12 for the tested installation recipe. Direct Python dependencies
+are pinned in `pyproject.toml`; `requirements-tested.txt` also constrains their
+resolved dependencies, and `npm ci` uses the checked-in JavaScript lockfile.
+Use the constraints file for repeatable setup and run `python -m pip check`
+after installation. See [dependency versions and upgrade checks](docs/DEPENDENCIES.md).
+Windows runtime/hardware validation remains pending.
 
 OpenDataLoader requires Python 3.10 or newer and Java 11 or newer. The doctor
 command checks both and looks for common Homebrew Java installations when the

@@ -10,17 +10,19 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 dependencies = [
-  "fastapi>=0.115,<1",
-  "uvicorn>=0.34,<1",
-  "opendataloader-pdf>=2.4,<3",
-  "pypdf>=6,<7",
+  "fastapi==0.165.1",
+  "uvicorn==0.34.3",
+  "opendataloader-pdf==2.5.24",
+  "pypdf==6.21.4",
+  # FastAPI 0.165.1 uses the positional logging API removed in OTel 1.46.
+  "opentelemetry-api==1.45.1",
 ]
 
 [project.scripts]
 pdf-to-web = "pdf_to_web.cli:main"
 
 [project.optional-dependencies]
-test = ["httpx>=0.27,<1"]
+test = ["httpx==0.28.1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
