@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — Accessible horizontal table scrolling
+
+- Keep wide tables inside a horizontal scroll area in Structure, document and
+  arranged-page previews, and standalone HTML. Preserve captions, reviewed row
+  and column headers, spanning cells and all data. Structure now uses the same
+  table renderer and retains excluded tables for inspection.
+- Wrap cell text without reducing font size or fixing the table viewport height.
+  Add an overflow-only scrolling hint, keyboard focus and a visible focus outline;
+  remove the extra keyboard stop when the table fits. Recheck after resizing or
+  in-place review updates. Standalone HTML includes its presentation assets.
+- Keep native Gutenberg/WXR Table blocks unchanged. WordPress preview styling
+  is local; destination theme behavior still needs verification. Preview frames
+  retain their script-free sandboxes and CSP. No table-to-list conversion.
+
 ## Unreleased — Expanded Preview export navigation recovery
 
 - Keep Continue to Export inside expanded Preview; the background focus guard

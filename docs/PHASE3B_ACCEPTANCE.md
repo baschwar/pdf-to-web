@@ -1,5 +1,41 @@
 # Phase 3B acceptance ledger
 
+## Unreleased horizontal table scrolling — 2026-12-04
+
+Task scope: preserve table content and semantics while confining horizontal
+overflow to tables in Structure, document/arranged previews and standalone HTML.
+No table-to-list conversion, publication approval, schema change or native
+Gutenberg/WXR change. Source code baseline is PR #1 head `43b9aae`, not an
+inspection of the user's newer local checkout or their active project.
+
+Structure now uses the shared retained-table renderer, including reviewed column
+and row headers and spans, while keeping excluded table data inspectable.
+Standalone HTML embeds CSS and a small progressive enhancement. The app parent
+enhances same-origin preview frames; their script-free sandboxes and existing
+CSP remain intact. Narrow tables lose their extra tab stop; overflowing tables
+have a named focusable region, visible focus and a conditional instruction.
+Resize/mutation observation supports width changes and in-place review updates.
+No fixed table height is imposed. WordPress preview decoration is display-only.
+
+Verification in this Linux environment: six focused regression tests pass.
+They cover captions, row/column scope, spans, retained excluded data, immutable
+review state, standalone assets, all four document/arranged preview routes and
+unchanged native Gutenberg/WXR output. JavaScript syntax and `git diff --check`
+pass. The full suite ran 641 tests: 634 passed, three failures and four errors.
+The unchanged baseline ran 635 tests with the same seven source-geometry
+failures/errors, using FastAPI 0.115.12, HTTPX 0.28.1 and pypdf 6.21.4. The
+source geometry implementation depends on a private pypdf API unavailable in
+that version. Latest resolved FastAPI 0.165.1 additionally failed with an
+OpenTelemetry logger API mismatch; verification used FastAPI 0.115.12. No
+dependency constraints were changed by this table task.
+
+Browser verification could not be completed: the connected browser could not
+reach the synthetic test server. Actual 320 CSS pixel layout, 400% browser zoom,
+keyboard scrolling/focus, dynamic hint updates, human screen-reader use and
+production WordPress theme behavior remain pending, as does Windows hardware
+acceptance. Automated serialization/route checks are not a substitute for those
+checks. No user's project, running Mac app or WordPress page was changed.
+
 ## Unreleased expanded Preview → Export regression — 2026-10-14
 
 Read-only live observation confirmed page 4 of 16, expanded Preview, document

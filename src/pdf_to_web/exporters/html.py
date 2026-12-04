@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import html
 from typing import Any
+from ..table_display import scrollable_table, table_head
 
 from .common import blocks_with_image_descriptions, block_anchors, image_src, is_excluded, is_footnote_body, render_footnotes_list, render_inline, table_cell, publication_document, list_render_items
 
@@ -26,7 +27,8 @@ def _list(block: dict[str, Any]) -> str:
     return f"<{tag}{type_attr}{start_attr}>{''.join(items)}</{tag}>"
 
 
-def _table(block: dict[str, Any]) -> str:
+def render_table(block: dict[str, Any]) -> str:
+    """Render retained table semantics, including in the excluded-content editor."""
     caption = block.get("caption")
     table_review = block.get("table_accessibility", {})
     header_row = table_review.get("header_row", True)
@@ -50,7 +52,7 @@ def _table(block: dict[str, Any]) -> str:
             parts.append(f"<{cell_tag}{scope}{spans}>{html.escape(content)}</{cell_tag}>")
         parts.append("</tr>")
     parts.append("</table>")
-    return "".join(parts)
+    return scrollable_table("".join(parts), str(caption or 'Data table'))
 
 
 def _block(block: dict[str, Any]) -> str:
@@ -76,7 +78,7 @@ def _block(block: dict[str, Any]) -> str:
             return f"<figure>{image}<figcaption>{html.escape(str(caption))}</figcaption></figure>"
         return f"<figure>{image}</figure>"
     if block_type == "table":
-        return _table(block)
+        return render_table(block)
     if block_type == "page_break":
         return "<hr>"
     role = block.get("role")
@@ -114,7 +116,7 @@ def render_block(block: dict[str, Any], *, document: dict[str, Any] | None = Non
     return markup + render_footnotes_list({'footnotes': notes})
 
 
-def render_document(document: dict[str, Any], *, annotate_blocks: bool = False, body_only: bool = False, template_title: bool = False) -> str:
+def render_document(document: dict[str, Any], *, annotate_blocks: bool = False, body_only: bool = False, template_title: bool = False, interactive_tables: bool = True) -> str:
     document = publication_document(document, template_title=body_only and template_title)
     title = html.escape(str(document.get("metadata", {}).get("title", "Untitled document")))
     anchors = set(document.get("output_anchor_ids", []))
@@ -130,10 +132,11 @@ def render_document(document: dict[str, Any], *, annotate_blocks: bool = False, 
     body = "\n".join(body_parts)
     if body_only:
         return body + '\n'
+    table_assets = table_head(interactive=interactive_tables) if 'class="pdf-table-scroll"' in body else ''
     return (
         "<!doctype html>\n"
         '<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>{title}</title>\n</head>\n<body>\n<main>\n{body}\n</main>\n"
+        f"<title>{title}</title>\n{table_assets}</head>\n<body>\n<main>\n{body}\n</main>\n"
         "</body>\n</html>\n"
     )

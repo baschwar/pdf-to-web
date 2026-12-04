@@ -301,6 +301,29 @@ in `docs/FUTURE_FEATURES.md`.
 
 ## Local review application
 
+### Wide tables
+
+Structure, Semantic Preview, WordPress Preview and arranged-page previews keep
+wide tables in their own horizontally scrollable area. Table cells wrap without
+shrinking text, and the table has no fixed vertical height. Row/column headers,
+captions, spans and values retain their meaning. Excluded tables remain visible
+for inspection in Structure and stay excluded from publication.
+
+When a table overflows, a visible instruction explains horizontal scrolling and
+the area becomes a named keyboard stop with a focus outline. Tab to it and use
+the arrow keys to scroll; Tab continues through the page. The instruction and
+extra keyboard stop disappear when the table fits. This also updates after
+resizing and in-place review saves. Without JavaScript, the named scroll area
+remains keyboard focusable, but overflow detection and the conditional hint
+are unavailable.
+
+Standalone HTML includes the table CSS and enhancement code, without requiring
+the application server. HTML body fragments need the host page's styling.
+Gutenberg and WXR retain native Table blocks with no extra publication wrappers,
+scripts or Custom HTML fallback. The destination WordPress theme controls their
+actual scrolling and must be tested separately. This feature does not convert
+tables into headings or lists or claim WCAG conformance.
+
 Launch the local review interface:
 
 ```sh

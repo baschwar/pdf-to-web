@@ -71,6 +71,13 @@ production-authoritative versions.
 
 ## Supported preview boundary
 
+Wide native tables receive a scroll wrapper only in the displayed preview.
+The application parent adds overflow-only instructions and keyboard focus to
+same-origin frames without granting them script permission or relaxing CSP.
+Document and arranged-page previews use the same local table styles. Native
+Gutenberg and WXR serialization is unchanged; actual destination theme overflow
+and WordPress open/save/reopen behavior require separate verification.
+
 The converter includes many core handlers, but this project validates only the
 six core blocks and two WSU handlers listed above. Unsupported blocks are not a
 preview error and never alter or suppress the Gutenberg export. Actual WordPress
