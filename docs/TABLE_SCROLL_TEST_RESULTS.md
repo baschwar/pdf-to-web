@@ -1,5 +1,10 @@
 # Table scrolling and development checkpoint tests
 
+The subsequent `0.7.2rc1` source package passes 642 tests, including the Windows
+default-encoding regression added during release preparation. See
+`RELEASE_0.7.2rc1.md` for final archive verification; the earlier results below
+remain the implementation and dependency-fix history.
+
 ## Current verification after dependency repairs — December 4, 2026
 
 This section supersedes the earlier failure counts below. The earlier results

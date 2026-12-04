@@ -5,7 +5,7 @@ cd /d "%~dp0"
 if not exist ".venv\Scripts\pdf-to-web.exe" (
   echo PDF to Web is not set up in this folder.
   echo.
-  echo Follow the Development setup steps in README.md, then launch this file again.
+  echo Run Setup PDF to Web.bat first, or follow WINDOWS-START-HERE.md.
   echo.
   pause
   exit /b 1

@@ -44,6 +44,7 @@ def preview_available() -> bool:
         env=_node_environment(),
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=5,
         check=False,
     )
@@ -62,6 +63,7 @@ def render_gutenberg_preview(markup: str) -> WordPressPreview:
             input=json.dumps({"markup": markup}),
             capture_output=True,
             text=True,
+            encoding="utf-8",
             timeout=15,
             check=False,
             env=_node_environment(),

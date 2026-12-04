@@ -1,7 +1,9 @@
 # PDF to Web
 
-Current development version: **0.7.1**. This patch stabilizes existing review,
-source-preview and export workflows without changing stored schema versions.
+Current testing release: **0.7.2rc1**. This combines reading-order repair,
+page grouping, preview/export fixes, accessible table scrolling, and tested
+Python dependencies without changing stored schema versions. Windows testers
+should start with [WINDOWS-START-HERE.md](WINDOWS-START-HERE.md).
 Bulk PDF importing has not been started in this version.
 
 PDF to Web is a local-first conversion tool that turns PDF publications into a

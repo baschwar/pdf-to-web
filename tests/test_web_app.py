@@ -1,9 +1,11 @@
 from review_helpers import approve_publication_fixture
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+from pdf_to_web import __version__
 
 try:
     from fastapi.testclient import TestClient
@@ -120,7 +122,8 @@ class WebAppTests(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertIn(f"<h1>{heading}</h1>", response.text)
             self.assertIn("PDF to Web v", response.text)
-            self.assertRegex(response.text, r"PDF to Web v[0-9.]+ · commit [0-9a-f]{12}")
+            # Source releases have no .git directory and may use an rc version.
+            self.assertRegex(response.text, rf"PDF to Web v{re.escape(__version__)} · commit (?:[0-9a-f]{{12}}|unknown)")
             self.assertEqual(response.text.count('id="back-to-top"'), 1)
             self.assertIn('id="app-top" tabindex="-1"', response.text)
             self.assertIn('Back to top</button>', response.text)

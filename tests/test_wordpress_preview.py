@@ -1,6 +1,7 @@
 import json
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from pdf_to_web.exporters import gutenberg
 from pdf_to_web.wordpress_preview import preview_available, render_gutenberg_preview
@@ -33,6 +34,16 @@ class WordPressPreviewTests(unittest.TestCase):
             self.assertIn(expected, preview.html)
         self.assertIn("Nested one", preview.html)
         self.assertNotIn("<table class=\"wp-block-table\">\n<figure", preview.html)
+
+    def test_unicode_round_trip_with_windows_default_text_encoding(self):
+        text = 'Café — “patient” ≥2; 护理'
+        markup = gutenberg.render_document({'blocks': [
+            {'id': 'unicode', 'type': 'paragraph', 'content': text}]})
+        # Node's JSON output is UTF-8 even when Python's locale is Windows-1252.
+        with mock.patch('locale.getencoding', return_value='cp1252'):
+            preview = render_gutenberg_preview(markup)
+        self.assertIn(text, preview.html)
+        self.assertEqual(preview.unsupported_blocks, ())
 
     def test_wsu_hero_section_and_nested_core_blocks(self):
         config = {
