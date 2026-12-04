@@ -1,6 +1,7 @@
 :root { color-scheme: light; font-family: system-ui, sans-serif; line-height: 1.55; color: #20252b; background: #fff; }
 body { margin: 0; padding: clamp(1rem, 4vw, 3rem); }
 main { max-width: 76rem; margin: 0 auto; }
+figure.wp-block-table { margin-inline: 0; min-inline-size: 0; }
 img { max-width: 100%; height: auto; }
 table { width: 100%; border-collapse: collapse; margin-block: 1rem; }
 th, td { border: 1px solid #b7bbc0; padding: .6rem; text-align: left; vertical-align: top; }

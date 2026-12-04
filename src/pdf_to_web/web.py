@@ -68,6 +68,7 @@ from .source_pages import render_source_page, source_page_size, source_regions_f
 from .project_outputs import output_locations, preserve_previous_outputs, open_output_folder
 from .wordpress_preview import render_gutenberg_preview
 from .source_review import page_reviews
+from .table_display import preview_tables, table_head
 
 try:
     from fastapi import Request
@@ -357,14 +358,14 @@ def _page(title: str, active: str, body: str, *, selected: bool = True, project=
     tab_title = ' | '.join(filter(None, [title, name, APP_NAME]))
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(tab_title)}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/pico.min.css"><link rel="stylesheet" href="/static/app.css">{'<link rel="stylesheet" href="/static/reading-order.css">' if active == 'structure' else ''}</head>
+<title>{html.escape(tab_title)}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/pico.min.css"><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/table-scroll.css">{'<link rel="stylesheet" href="/static/reading-order.css">' if active == 'structure' else ''}</head>
 <body data-project-root="{html.escape(str(project_path or ''), quote=True)}"><header class="app-header" id="app-top" tabindex="-1"><div class="container">{_nav(active, selected)}</div></header>
 <main class="container">{document_reference}{body}</main><footer class="app-footer"><div class="container">{APP_NAME} v{html.escape(__version__)} · commit {html.escape(_commit_hash())}
 <nav class="app-footer-links" aria-label="Project documentation"><a href="https://github.com/baschwar/pdf-to-web/blob/main/README.md" target="_blank" rel="noopener noreferrer">README<span class="visually-hidden"> (opens a new tab)</span></a><a href="https://github.com/baschwar/pdf-to-web/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog<span class="visually-hidden"> (opens a new tab)</span></a><a href="/help#acceptance">Accessibility review limits</a></nav>
 </div></footer><div id="app-status" class="visually-hidden" role="status" aria-live="polite"></div>
 <button type="button" id="back-to-top" class="back-to-top" hidden><span aria-hidden="true">&uarr;</span> Back to top</button>
 <dialog id="quit-dialog" aria-labelledby="quit-heading" aria-describedby="quit-warning"><article><h2 id="quit-heading">Quit PDF to Web?</h2><p id="quit-warning">This stops the app for every open tab. Save unsaved edits in all tabs first. Project files already saved are kept.</p><p id="quit-edits"></p><p id="quit-status" role="status" aria-live="polite"></p><div id="quit-actions" class="button-row"><button type="button" id="quit-cancel" class="neutral-action">Keep working</button><button type="button" id="quit-confirm" class="review-exclude" disabled>Quit PDF to Web</button></div><p id="quit-launcher-note" class="helper-text">Its dedicated launcher process will end. A Terminal window or shared command prompt may stay open according to its settings; you can close this browser tab afterward.</p></article></dialog>
-{'<script src="/static/accessibility-scan.js"></script>' if active == 'accessibility' else ''}<script src="/static/app.js"></script>{'<script type="module" src="/static/reading-order.bundle.js"></script>' if active == 'structure' else ''}</body></html>'''
+{'<script src="/static/accessibility-scan.js"></script>' if active == 'accessibility' else ''}<script src="/static/table-scroll.js"></script><script src="/static/app.js"></script>{'<script type="module" src="/static/reading-order.bundle.js"></script>' if active == 'structure' else ''}</body></html>'''
 
 
 def _status_banner(status: str, issues: list[dict[str, Any]], document=None) -> str:
@@ -590,8 +591,7 @@ def _block_card(block: dict[str, Any], index: int, *, total: int, can_edit: bool
     table = ""
     if block_type == "table":
         stats = table_summary(block)
-        rows = "".join("<tr>" + "".join(f"<td>{html.escape(str(cell.get('content','') if isinstance(cell,dict) else cell))}</td>" for cell in row) + "</tr>" for row in block.get("rows", []))
-        table = f'<p>{stats["rows"]} rows, {stats["columns"]} columns, {stats["spans"]} spanning cells</p><div class="table-scroll"><table><tbody>{rows}</tbody></table></div>'
+        table = f'<p>{stats["rows"]} rows, {stats["columns"]} columns, {stats["spans"]} spanning cells</p>' + html_exporter.render_table(block)
     editable = block_type in BLOCK_TYPES
     nested_list = block_type == "list" and _list_has_nested_content(block)
     saved_token = f'<input type="hidden" name="expected_review_token" value="{review_token(document) if document else ""}">'
@@ -1864,11 +1864,17 @@ def create_app(config: WebAppConfig, *, lifecycle: OwnedServerLifecycle | None =
         if mode == 'wordpress':
             try:
                 markup = gutenberg_exporter.render_document(projected, profile, config_data)
-                content = render_gutenberg_preview(markup).html
+                content = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+                           '<meta name="viewport" content="width=device-width, initial-scale=1">'
+                           '<title>WordPress page preview</title>'
+                           '<link rel="stylesheet" href="/static/wordpress-preview.css">'
+                           + table_head() + '</head><body><main>'
+                           + preview_tables(render_gutenberg_preview(markup).html)
+                           + '</main></body></html>')
             except Exception as exc:
                 content = '<p role="alert">' + html.escape(str(exc)) + '</p>'
         else:
-            content = html_exporter.render_document(projected)
+            content = html_exporter.render_document(projected, interactive_tables=False)
         return HTMLResponse(content, headers={'Content-Security-Policy': "default-src 'none'; img-src 'self' data: http: https:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'"})
 
     @app.get("/preview", response_class=HTMLResponse)
@@ -2000,7 +2006,7 @@ def create_app(config: WebAppConfig, *, lifecycle: OwnedServerLifecycle | None =
             return HTMLResponse('<!doctype html><html><head><meta name="pdf-to-web-scan-error" content="The saved project changed after this page opened. Reload Accessibility to check the current snapshot."></head><body></body></html>', status_code=409, headers={'Cache-Control': 'no-store'})
         document = _document_with_local_preview_media(saved, semantic=True)
         metadata = f'<meta name="pdf-to-web-review-token" content="{token}"><script src="/static/axe.min.js"></script></head>'
-        return HTMLResponse(html_exporter.render_document(document, annotate_blocks=True).replace("</head>", metadata), headers={
+        return HTMLResponse(html_exporter.render_document(document, annotate_blocks=True, interactive_tables=False).replace("</head>", metadata), headers={
             "Cache-Control": "no-store",
             "Content-Security-Policy": "default-src 'none'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'"
         })
@@ -2010,7 +2016,7 @@ def create_app(config: WebAppConfig, *, lifecycle: OwnedServerLifecycle | None =
         require_session(session)
         projected = _document_with_local_preview_media(ensure_review_document(current()), semantic=True)
         return HTMLResponse(
-            html_exporter.render_document(projected),
+            html_exporter.render_document(projected, interactive_tables=False),
             headers={
                 "Content-Security-Policy": "default-src 'none'; img-src 'self' data: http: https:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'"
             },
@@ -2048,7 +2054,7 @@ def create_app(config: WebAppConfig, *, lifecycle: OwnedServerLifecycle | None =
                     '<aside class="preview-diagnostics"><strong>Unsupported preview blocks</strong>'
                     f"<ul>{names}</ul></aside>"
                 )
-            content = preview.html
+            content = preview_tables(preview.html)
         except PdfToWebError as exc:
             content = (
                 '<div class="preview-error" role="alert"><strong>WordPress Preview unavailable</strong>'
@@ -2058,7 +2064,8 @@ def create_app(config: WebAppConfig, *, lifecycle: OwnedServerLifecycle | None =
             "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f"<title>{title} - WordPress Preview</title>"
-            '<link rel="stylesheet" href="/static/wordpress-preview.css"></head>'
+            '<link rel="stylesheet" href="/static/wordpress-preview.css">'
+            '<link rel="stylesheet" href="/static/table-scroll.css"></head>'
             f"<body><main>{diagnostics}{content}</main></body></html>"
         )
         return HTMLResponse(

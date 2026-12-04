@@ -86,8 +86,8 @@ macOS or Linux:
 cd pdf-to-web
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -e '.[test]'
-npm install
+python -m pip install -c requirements-tested.txt -e '.[test]'
+npm ci --ignore-scripts
 pdf-to-web doctor
 ```
 
@@ -97,10 +97,17 @@ Windows PowerShell:
 cd pdf-to-web
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
-python -m pip install -e ".[test]"
-npm install
+python -m pip install -c requirements-tested.txt -e ".[test]"
+npm ci --ignore-scripts
 pdf-to-web doctor
 ```
+
+Use Python 3.12 for the tested installation recipe. Direct Python dependencies
+are pinned in `pyproject.toml`; `requirements-tested.txt` also constrains their
+resolved dependencies, and `npm ci` uses the checked-in JavaScript lockfile.
+Use the constraints file for repeatable setup and run `python -m pip check`
+after installation. See [dependency versions and upgrade checks](docs/DEPENDENCIES.md).
+Windows runtime/hardware validation remains pending.
 
 OpenDataLoader requires Python 3.10 or newer and Java 11 or newer. The doctor
 command checks both and looks for common Homebrew Java installations when the
@@ -300,6 +307,29 @@ Authenticated WordPress media upload and direct draft publishing are deferred
 in `docs/FUTURE_FEATURES.md`.
 
 ## Local review application
+
+### Wide tables
+
+Structure, Semantic Preview, WordPress Preview and arranged-page previews keep
+wide tables in their own horizontally scrollable area. Table cells wrap without
+shrinking text, and the table has no fixed vertical height. Row/column headers,
+captions, spans and values retain their meaning. Excluded tables remain visible
+for inspection in Structure and stay excluded from publication.
+
+When a table overflows, a visible instruction explains horizontal scrolling and
+the area becomes a named keyboard stop with a focus outline. Tab to it and use
+the arrow keys to scroll; Tab continues through the page. The instruction and
+extra keyboard stop disappear when the table fits. This also updates after
+resizing and in-place review saves. Without JavaScript, the named scroll area
+remains keyboard focusable, but overflow detection and the conditional hint
+are unavailable.
+
+Standalone HTML includes the table CSS and enhancement code, without requiring
+the application server. HTML body fragments need the host page's styling.
+Gutenberg and WXR retain native Table blocks with no extra publication wrappers,
+scripts or Custom HTML fallback. The destination WordPress theme controls their
+actual scrolling and must be tested separately. This feature does not convert
+tables into headings or lists or claim WCAG conformance.
 
 Launch the local review interface:
 

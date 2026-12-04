@@ -1,0 +1,15 @@
+.pdf-table-container { min-inline-size: 0; max-inline-size: 100%; margin-block: 1rem; }
+.pdf-table-scroll { max-inline-size: 100%; overflow-x: auto; }
+.pdf-table-scroll:focus-visible { outline: 3px solid #175d91; outline-offset: 2px; }
+.pdf-table-scroll > table { inline-size: 100%; max-inline-size: none; border-collapse: collapse; margin: 0; }
+.pdf-table-scroll :is(th, td) { white-space: normal; overflow-wrap: anywhere; vertical-align: top; text-align: start; border: 1px solid #b7bbc0; padding: .6rem; }
+/* Preserve comparison columns without squeezing prose into single letters.
+   Each cell still fits within a 320 CSS pixel viewport. */
+.pdf-table-scroll:has(tr > :nth-child(4)) :is(th, td) { min-inline-size: 8rem; }
+.pdf-table-scroll-hint { margin-block: 0 .4rem; font-size: max(.875rem, 14px); color: #343a40; }
+.pdf-table-scroll-hint[hidden] { display: none; }
+@media print {
+  .pdf-table-scroll { overflow: visible; }
+  .pdf-table-scroll:has(tr > :nth-child(4)) :is(th, td) { min-inline-size: 0; }
+  .pdf-table-scroll-hint { display: none; }
+}
